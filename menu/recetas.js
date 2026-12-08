@@ -330,3 +330,24 @@ const PLATOS = [
 {id:"dm_tostaditas", n:"Tostaditas de salmón ahumado y cottage + queso batido con fruta", para:["descanso.merienda.1"], min:4,
  v:{queso_batido0:"qbatido0",fruta:"kiwi"}, quick:["Cottage y salmón ahumado sobre las tostaditas.","Queso batido con la fruta troceada."],pro:{steps:["Cottage con pimienta y limón."],esp:"Pimienta, limón, eneldo.",tips:["Opción nueva de tu plan."]}}
 ];
+
+/* ---------- Qué dejar preparado el día anterior ---------- */
+const PREP = {
+  wok_pollo:"Cuece el arroz y guárdalo en la nevera (salteado queda mejor frío).",
+  fajitas_pavo:"Deja el pavo marinando en la nevera.",
+  merluza_panadera:"Si la merluza es congelada, pásala a la nevera.",
+  noquis_gambas:"Si las gambas son congeladas, pásalas a la nevera.",
+  pulpo_patata:"Compra o descongela el pulpo cocido.",
+  conejo_horno:"Deja el conejo marinando con ajo, limón y hierbas.",
+  arroz_sepia:"Ten caldo casero hecho (de pescado o verduras).",
+  d_quinoa_merluza:"Si la merluza es congelada, pásala a la nevera.",
+  d_quinoa_gambas:"Si las gambas son congeladas, pásalas a la nevera.",
+  dc_salmon:"Si el salmón es congelado, pásalo a la nevera.",
+  mc_salmon_ensalada:"Si el salmón es congelado, pásalo a la nevera.",
+  tc_salmon_arroz:"Si el salmón es congelado, pásalo a la nevera.",
+  tc_arroz_tofu:"Cuece el arroz y guárdalo en la nevera.",
+  tc_salmorejo:"Puedes dejar hecho el salmorejo y los huevos cocidos.",
+  a_porridge:"Deja el porridge hecho en un tarro en la nevera.",
+  m_avena:"Deja la avena preparada en la nevera.",
+  b_papilla:"Si entrenas fuera, lleva la papilla hecha en un táper."
+};
