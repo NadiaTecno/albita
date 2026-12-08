@@ -8,7 +8,11 @@ Cosas compartidas con Albita. Web: https://nadiatecno.github.io/albita/
 
 ## Actualizar el menú
 
-Cuando cambie el plan, solo hay que editar `menu/plan.js` (comidas y opciones arriba; ingredientes para la lista de la compra abajo). El resto de la web no se toca.
+Cuando cambie el plan hay que editar:
+- `menu/plan.js`: las comidas y opciones tal como vienen en el plan (Consejos, PDF).
+- `menu/recetas.js`: las cantidades de cada comida (`ING`), las equivalencias de hidratos (`CHT`) y los platos (`PLATOS`).
+
+El resto de la web no se toca.
 
 ## Añadir algo nuevo
 
