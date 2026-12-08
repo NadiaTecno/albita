@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué toca · Albita</title>
+<meta name="theme-color" content="#2F6B4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qué toca">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css">
+<style>
+@font-face{font-family:"Adventor";src:url(fonts/texgyreadventor-regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Adventor";src:url(fonts/texgyreadventor-bold.otf) format("opentype");font-weight:700;font-display:swap}
+:root{
+  --bg:#F6F1E9; --card:#FFFFFF; --ink:#1F2A24; --muted:#6B746E; --line:#E7E0D4;
+  --green:#2F6B4F; --green-2:#3F8A66; --green-soft:#E4F0E8;
+  --sun:#F4C542; --sun-soft:#FFF4CF; --coral:#E46A4B; --coral-soft:#FCE6DF;
+  --r:20px; --shadow:0 1px 2px rgba(31,42,36,.06),0 8px 24px rgba(31,42,36,.06);
+  --font:"Century Gothic",CenturyGothic,"Adventor",AppleGothic,"Futura",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.app{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+
+/* header */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 16px}
+.hello small{display:block;color:var(--muted);font-size:.85rem;letter-spacing:.02em}
+.hello h1{margin:2px 0 0;font-size:1.7rem;letter-spacing:-.01em;line-height:1.1}
+.hello h1 span{color:var(--green)}
+.water-mini{background:var(--card);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);font-size:.85rem;white-space:nowrap}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.wd{border:0;background:var(--card);border-radius:14px;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow);font-size:.72rem;color:var(--muted);position:relative}
+.wd b{font-size:1rem;color:var(--ink)}
+.wd .dot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.wd.t .dot{background:var(--sun)}
+.wd.r .dot{background:var(--green-2)}
+.wd.today{outline:2px solid var(--green);outline-offset:-2px}
+.wd.sel{background:var(--green);color:#cfe5d8}
+.wd.sel b{color:#fff}
+
+/* day type */
+.daytype{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.daytype h2{margin:0 0 10px;font-size:1.05rem}
+.daytype.unset h2::after{content:"Toca para indicarlo";margin-left:8px;font-size:.72rem;font-weight:400;color:var(--coral);background:var(--coral-soft);padding:3px 8px;border-radius:999px;vertical-align:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:16px}
+.seg button{border:0;background:transparent;border-radius:12px;padding:10px 4px;font-size:.82rem;line-height:1.2;transition:background .2s,color .2s}
+.seg button .e{display:block;font-size:1.2rem;margin-bottom:2px}
+.seg button.on{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08);font-weight:700}
+.seg button.on[data-t=descanso]{color:var(--green)}
+.seg button.on[data-t=manana],.seg button.on[data-t=tarde]{background:var(--sun-soft)}
+.daytype p{margin:10px 2px 0;font-size:.8rem;color:var(--muted)}
+
+/* now card */
+.now{background:var(--green);color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(47,107,79,.25);position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+.now small{opacity:.8;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.now h2{margin:4px 0 2px;font-size:1.5rem}
+.now p{margin:0;opacity:.9;font-size:.9rem}
+.now button{margin-top:12px;border:0;background:#fff;color:var(--green);font-weight:700;border-radius:999px;padding:10px 16px;font-size:.9rem}
+.now.done{background:var(--sun);color:var(--ink)}
+.now.done button{color:var(--ink)}
+
+/* meals */
+.meals{display:flex;flex-direction:column;gap:10px}
+.meal{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;border:2px solid transparent}
+.meal.ent{background:linear-gradient(var(--sun-soft),var(--sun-soft)) padding-box}
+.meal.current{border-color:var(--green)}
+.mh{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;background:transparent;width:100%;text-align:left}
+.mi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-size:1.25rem;flex:none}
+.meal.ent .mi{background:#fff}
+.mt{flex:1;min-width:0}
+.mt b{display:block;font-size:1rem}
+.mt span{font-size:.78rem;color:var(--muted)}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.9rem;color:#fff}
+.meal.isdone .chk{background:var(--green);border-color:var(--green)}
+.meal.isdone .mt b{color:var(--muted)}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px}
+.tag.ent{background:var(--sun);color:var(--ink)}
+.tag.new{background:var(--green-soft);color:var(--green)}
+.tag.libre{background:var(--coral-soft);color:var(--coral)}
+.mb{padding:0 16px 16px;display:none}
+.meal.open .mb{display:block}
+.note{font-size:.82rem;background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.meal.ent .note{background:#fff}
+.sub{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px;font-weight:700}
+ul.items{list-style:none;padding:0;margin:0}
+ul.items li{padding:6px 0 6px 18px;position:relative;font-size:.92rem;border-bottom:1px dashed var(--line)}
+ul.items li:last-child{border-bottom:0}
+ul.items li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--green-2)}
+.rule{font-size:.8rem;color:var(--coral);margin:8px 0 0}
+.removed{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:6px}
+details{margin-top:8px;font-size:.85rem}
+details summary{cursor:pointer;color:var(--green);font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+ "}
+details[open] summary::before{content:"– "}
+details p{margin:6px 0 0;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;text-align:left;width:100%;transition:border-color .2s,background .2s}
+.opt h4{margin:0 0 4px;font-size:.92rem;display:flex;align-items:center;gap:6px}
+.opt h4 .rad{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt.on{border-color:var(--green);background:var(--green-soft)}
+.opt.on h4 .rad{border-color:var(--green);background:radial-gradient(var(--green) 45%,transparent 50%)}
+.opt ul.items li{font-size:.86rem;padding:4px 0 4px 16px}
+.opt ul.items li::before{top:11px;width:6px;height:6px}
+.opt .on-note{font-size:.78rem;color:var(--muted);margin:0 0 4px}
+.actions{display:flex;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:12px 16px;font-weight:700;font-size:.92rem}
+.btn.main{background:var(--green);color:#fff;flex:1}
+.btn.ghost{background:var(--bg)}
+.btn.libre{background:var(--coral-soft);color:var(--coral)}
+
+/* weekly + water */
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.panel h3{margin:0 0 12px;font-size:1rem}
+.goal{display:flex;align-items:center;gap:10px;margin:8px 0}
+.goal .em{font-size:1.2rem;width:28px;text-align:center}
+.goal .gt{flex:1;font-size:.86rem}
+.bar{height:8px;border-radius:999px;background:var(--bg);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--green-2);border-radius:999px;transition:width .4s}
+.goal.ok .bar i{background:var(--sun)}
+.goal .n{font-weight:700;font-size:.9rem}
+.glasses{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.glass{border:2px solid var(--line);background:#fff;border-radius:10px 10px 14px 14px;height:44px;position:relative;overflow:hidden;padding:0}
+.glass::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:#7FB7D9;transition:height .3s}
+.glass.full::after{height:80%}
+.glass.full{border-color:#7FB7D9}
+.muted{color:var(--muted);font-size:.8rem}
+
+/* tabs */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(31,42,36,.92);backdrop-filter:blur(10px);border-radius:999px;padding:6px;display:flex;gap:4px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.tabbar button{border:0;background:transparent;color:#cfd8d2;padding:9px 11px;border-radius:999px;font-size:.78rem;white-space:nowrap}
+.tabbar button.on{background:#fff;color:var(--ink);font-weight:700}
+.view{display:none}.view.on{display:block}
+.tips li{margin-bottom:10px;font-size:.9rem}
+.tips{padding-left:20px;margin:0}
+.supp{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line)}
+.supp:last-child{border:0}
+.supp .chk{cursor:pointer;margin-top:2px}
+.supp.ok .chk{background:var(--green);border-color:var(--green)}
+.supp b{display:block}
+.supp span{font-size:.84rem;color:var(--muted);display:block}
+.supp b .tag{display:inline-block;font-size:.62rem}
+.foot{text-align:center;color:var(--muted);font-size:.72rem;margin-top:20px}
+.wkhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.wkhead h2{margin:0;font-size:1.1rem;text-align:center;flex:1}
+.wkhead h2 small{display:block;font-size:.75rem;color:var(--muted);font-weight:400}
+.arrow{border:0;background:var(--card);width:42px;height:42px;border-radius:50%;box-shadow:var(--shadow);font-size:1.2rem}
+.pday{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.pday.ent{background:linear-gradient(var(--sun-soft),var(--sun-soft))}
+.pday h4{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between;text-transform:capitalize}
+.pday h4 span{font-weight:400;color:var(--muted);font-size:.78rem;text-transform:none}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;font-size:.78rem}
+.chips button.on{border-color:var(--green);background:var(--green);color:#fff;font-weight:700}
+.chips button.on[data-t=manana],.chips button.on[data-t=tarde]{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.pmeals{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.pmeal{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.pmeal label{width:84px;flex:none;color:var(--muted)}
+.pmeal select{flex:1;min-width:0;font-family:inherit;font-size:.82rem;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.pmeal select.cuenta{border-color:var(--green-2)}
+.bigbtn{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-weight:700;font-size:.92rem;margin-bottom:12px}
+.bigbtn.green{background:var(--green);color:#fff}
+.bigbtn.soft{background:var(--card);box-shadow:var(--shadow);color:var(--green)}
+.warn{background:var(--coral-soft);color:#9a3a22;border-radius:14px;padding:10px 12px;font-size:.84rem;margin-bottom:12px}
+.cat h3{display:flex;justify-content:space-between}
+.cat h3 span{font-weight:400;font-size:.78rem;color:var(--muted)}
+.ci{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.ci:last-child{border:0}
+.ci .chk{width:24px;height:24px}
+.ci.ok .chk{background:var(--green);border-color:var(--green)}
+.ci.ok .cn{text-decoration:line-through;color:var(--muted)}
+.cn{flex:1;font-size:.9rem}
+.cn small{display:block;color:var(--muted);font-size:.74rem}
+.cq{font-weight:700;font-size:.9rem;white-space:nowrap}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1;font-family:inherit;font-size:.9rem;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line)}
+.addrow button{border:0;background:var(--green);color:#fff;border-radius:12px;padding:0 14px;font-weight:700}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:.85rem;z-index:20;display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hello"><small id="fecha"></small><h1>¿Qué toca, <span>Albita</span>?</h1></div>
+    <div class="water-mini" id="waterMini">💧 0 / 2,5 L</div>
+  </header>
+
+  <!-- HOY -->
+  <section class="view on" id="v-hoy">
+    <div class="week" id="week"></div>
+
+    <div class="daytype" id="daytype">
+      <h2 id="dtTitle">¿Hoy entrenas?</h2>
+      <div class="seg" id="seg">
+        <button data-t="descanso"><span class="e">🛋️</span>No, descanso</button>
+        <button data-t="manana"><span class="e">🌅</span>Sí, por la mañana</button>
+        <button data-t="tarde"><span class="e">🌇</span>Sí, por la tarde</button>
+      </div>
+      <p id="dtHint"></p>
+    </div>
+
+    <div class="now" id="now"></div>
+    <div class="meals" id="meals"></div>
+
+    <div class="panel">
+      <h3>💧 Agua de hoy</h3>
+      <div class="glasses" id="glasses"></div>
+      <p class="muted" style="margin:10px 0 0">Cada vaso = 250 ml. Objetivo: 2,5–3 L (10–12 vasos).</p>
+    </div>
+
+    <div class="panel" id="weekly"></div>
+  </section>
+
+  <!-- SEMANA -->
+  <section class="view" id="v-semana">
+    <div class="wkhead"><button class="arrow" data-w="-1">‹</button><h2 id="wkTitle1"></h2><button class="arrow" data-w="1">›</button></div>
+    <p class="muted" style="margin:-4px 2px 12px">Indica qué días entrenas y por la mañana o por la tarde. Las opciones de cada comida se reparten solas cumpliendo los mínimos, y puedes cambiarlas.</p>
+    <div id="pdays"></div>
+    <button class="bigbtn soft" id="reparto">🔀 Volver a repartir las opciones</button>
+    <button class="bigbtn green" id="goCompra">🛒 Ver la lista de la compra</button>
+    <div class="panel" id="pweekly" style="margin-top:0"></div>
+  </section>
+
+  <!-- COMPRA -->
+  <section class="view" id="v-compra">
+    <div class="wkhead"><button class="arrow" data-w="-1">‹</button><h2 id="wkTitle2"></h2><button class="arrow" data-w="1">›</button></div>
+    <div id="compraWarn"></div>
+    <button class="bigbtn soft" id="share">📤 Enviar o copiar la lista</button>
+    <div id="compra"></div>
+    <div class="panel">
+      <h3>🏠 Que no falte en casa</h3>
+      <div id="siempre"></div>
+    </div>
+    <div class="panel">
+      <h3>➕ Otras cosas</h3>
+      <div id="extras"></div>
+      <div class="addrow"><input id="extraIn" placeholder="Añadir algo a la lista…"><button id="extraAdd">Añadir</button></div>
+    </div>
+    <p class="muted" style="margin:12px 4px 0">Las cantidades son en crudo. Donde hay alternativas (arroz o patata, pollo o pescado blanco…) se cuenta la primera: ajusta según lo que vayas a cocinar.</p>
+  </section>
+
+  <!-- CONSEJOS -->
+  <section class="view" id="v-reglas">
+    <div class="panel" style="margin-top:0">
+      <h3>📋 Recomendaciones del plan</h3>
+      <ul class="tips" id="tips"></ul>
+    </div>
+    <div class="panel">
+      <h3>🫙 Para aliñar, en cualquier comida</h3>
+      <p style="margin:0;font-size:.9rem" id="alinos"></p>
+    </div>
+    <div class="panel">
+      <h3>📸 Reporte semanal</h3>
+      <p style="margin:0;font-size:.9rem" id="reporte"></p>
+    </div>
+  </section>
+
+  <!-- SUPLEMENTOS -->
+  <section class="view" id="v-supl">
+    <div class="panel" style="margin-top:0">
+      <h3>💊 Suplementos de hoy</h3>
+      <div id="supl"></div>
+      <p class="muted" id="suplNota" style="margin:12px 0 0"></p>
+    </div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<nav class="tabbar">
+  <button class="on" data-v="hoy">Hoy</button>
+  <button data-v="semana">Semana</button>
+  <button data-v="compra">Compra</button>
+  <button data-v="reglas">Consejos</button>
+  <button data-v="supl">Suples</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="plan.js"></script>
+<script>
+const KEY = "queToca-albita-v1";
+const S = Object.assign({dias:{},log:{},agua:{},supl:{},plan:{},compra:{},extra:{}}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const HOY = iso(new Date());
+let sel = HOY;
+let openId = null;
+
+function monday(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);x.setHours(12);return x}
+function weekDates(ref){const m=monday(new Date(ref+"T12:00"));return [...Array(7)].map((_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return iso(x)})}
+const tipoDe = f => S.dias[f] || "descanso";
+const logDe = f => (S.log[f] = S.log[f] || {});
+function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";el.className="toast animate__animated animate__fadeInDown";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",1800)}
+
+function renderWeek(){
+  const nombres=["L","M","X","J","V","S","D"];
+  $("#week").innerHTML = weekDates(sel).map((f,i)=>{
+    const t=S.dias[f]; const cls=["wd", t==="descanso"?"r":t?"t":"", f===HOY?"today":"", f===sel?"sel":""].join(" ");
+    return `<button class="${cls}" data-f="${f}">${nombres[i]}<b>${+f.slice(8)}</b><i class="dot"></i></button>`;
+  }).join("");
+  $("#week").querySelectorAll(".wd").forEach(b=>b.onclick=()=>{sel=b.dataset.f;openId=null;render()});
+}
+
+function renderDayType(){
+  const t=S.dias[sel];
+  $("#daytype").classList.toggle("unset",!t);
+  const d=new Date(sel+"T12:00");
+  $("#dtTitle").textContent = sel===HOY ? "¿Hoy entrenas?" : `¿Entrenas el ${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}?`;
+  $("#seg").querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.t===(t||""));
+    b.onclick=()=>{S.dias[sel]=b.dataset.t;autoFill(weekDates(sel));save();openId=null;render();
+      $("#meals").classList.add("animate__animated","animate__fadeIn");setTimeout(()=>$("#meals").classList.remove("animate__animated","animate__fadeIn"),600)};
+  });
+  $("#dtHint").textContent = !t ? "Si no lo indicas, te enseño el menú de descanso." :
+    t==="descanso" ? "Día de descanso: sin bloque de entreno." :
+    "Lo marcado en amarillo es el bloque de entreno. Si entrenas a otra hora, muévelo a ese momento.";
+}
+
+function li(arr){return `<ul class="items">${arr.map(x=>`<li>${x}</li>`).join("")}</ul>`}
+
+function mealCard(c, idx, current){
+  const L=logDe(sel)[c.id]; const done=!!(L&&L.done);
+  const ops=c.opciones||[];
+  const pl=(S.plan[sel]||{})[c.id];
+  const chosen = L&&L.op!=null ? L.op : (ops.length===1?0:(pl!=null?pl:null));
+  const sub = done ? (L.libre?"Comida libre 🎉": (ops[L.op]?ops[L.op].titulo:"Hecho")) : (ops.length>1?`${ops.length} opciones`:(c.nota&&c.nota.split(/[:.]/)[0].length>15?c.nota.split(/[:.]/)[0]:""));
+  let body="";
+  if(c.nota) body+=`<div class="note">⏱️ ${c.nota}</div>`;
+  if(c.verduras) body+=`<div class="sub">Verdura</div>${li([PLAN.verduras])}`;
+  if(c.base) body+=`<div class="sub">${c.baseTitulo|| (ops.length? "Siempre":"Qué tomar")}</div>${li(c.base)}`;
+  if(c.quitado) body+=`<p class="removed">${c.quitado}</p>`;
+  if(c.aliños) body+=`<details><summary>Para aliñar</summary><p>${PLAN.aliños}</p></details>`;
+  if(ops.length){
+    body+=`<div class="sub">${ops.length>1?"Elige una opción":"Opción"}</div><div class="opts">`+
+      ops.map((o,i)=>`<button class="opt ${chosen===i?"on":""}" data-i="${i}"><h4><i class="rad"></i>${o.titulo}${o.nuevo?'<span class="tag new">Nuevo</span>':""}</h4>${o.nota?`<p class="on-note">${o.nota}</p>`:""}${o.sinBase?'<p class="on-note">Esta opción va sola, sin lo de «Con las opciones 1, 2 y 3».</p>':""}${li(o.items)}</button>`).join("")+`</div>`;
+    if(c.regla) body+=`<p class="rule">★ ${c.regla}</p>`;
+  }
+  const canLibre = !["ayunas","durante","batido"].includes(c.id);
+  body+=`<div class="actions">${done?`<button class="btn ghost" data-a="undo">Desmarcar</button>`:`<button class="btn main" data-a="done">Hecho ✓</button>${canLibre?`<button class="btn libre" data-a="libre">Libre</button>`:""}`}</div>`;
+  const cls=["meal",c.entreno?"ent":"",done?"isdone":"",current?"current":"",openId===c.id?"open":""].join(" ");
+  return `<div class="${cls}" data-id="${c.id}">
+    <button class="mh"><span class="mi">${c.icono}</span><span class="mt"><b>${c.nombre}${c.entreno?'<span class="tag ent">Entreno</span>':""}${done&&L.libre?'<span class="tag libre">Libre</span>':""}</b><span>${sub}</span></span><span class="chk">${done?"✓":""}</span></button>
+    <div class="mb">${body}</div></div>`;
+}
+
+function renderMeals(){
+  const tipo=PLAN.tipos[tipoDe(sel)]; const log=logDe(sel);
+  const next = tipo.comidas.find(c=>!(log[c.id]&&log[c.id].done));
+  if(openId===null) openId = next ? next.id : "";
+  // now card
+  const now=$("#now");
+  if(next){
+    now.className="now";
+    now.innerHTML=`<small>${sel===HOY?"Ahora toca":"Siguiente pendiente"} · ${tipo.corto}</small><h2>${next.icono} ${next.nombre}</h2><p>${next.nota||( (next.opciones||[]).length>1?`${next.opciones.length} opciones para elegir`:"Toca para ver qué lleva")}</p><button id="goNext">Ver qué lleva</button>`;
+    $("#goNext").onclick=()=>{openId=next.id;renderMeals();document.querySelector(`.meal[data-id="${next.id}"]`).scrollIntoView({behavior:"smooth",block:"start"})};
+  } else {
+    now.className="now done";
+    now.innerHTML=`<small>${tipo.corto}</small><h2>🎉 ¡Todo hecho!</h2><p>Has completado todas las comidas del día. No olvides el magnesio antes de dormir.</p>`;
+  }
+  $("#meals").innerHTML = tipo.comidas.map((c,i)=>mealCard(c,i,next&&c.id===next.id)).join("");
+  $("#meals").querySelectorAll(".meal").forEach(m=>{
+    const id=m.dataset.id; const c=tipo.comidas.find(x=>x.id===id);
+    m.querySelector(".mh").onclick=()=>{openId = openId===id? "" : id; renderMeals()};
+    m.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{const L=log[id]=log[id]||{};L.op=+o.dataset.i;save();renderMeals()});
+    m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a; const L=log[id]=log[id]||{}; const ops=c.opciones||[];
+      if(a==="done"){
+        if(ops.length>1 && L.op==null && (S.plan[sel]||{})[id]==null){toast("Elige primero qué opción has tomado");m.querySelector(".opts").classList.add("animate__animated","animate__headShake");return}
+        if(L.op==null){const pl=(S.plan[sel]||{})[id]; L.op= ops.length===1?0:pl}
+        L.done=true;L.libre=false;openId=null;toast("¡Apuntado! ✓");
+      } else if(a==="libre"){
+        const usadas=countWeek().libre;
+        if(usadas>=1 && !confirm("Esta semana ya has usado tu comida libre. ¿Marcarla igualmente?")) return;
+        L.done=true;L.libre=true;L.op=null;openId=null;toast("Comida libre 🎉 ¡disfrútala!");
+      } else { delete log[id]; openId=id; }
+      save();render();
+    });
+  });
+}
+
+function countWeek(){
+  const r={libre:0,entrenos:0,marcados:0};
+  PLAN.minimos.forEach(m=>r[m.cuenta]=0);
+  weekDates(sel).forEach(f=>{
+    const t=S.dias[f]; if(t==="manana"||t==="tarde") r.entrenos++; if(t) r.marcados++;
+    const tipo=PLAN.tipos[t||"descanso"]; const log=S.log[f]||{};
+    Object.entries(log).forEach(([id,L])=>{
+      if(!L.done) return; if(L.libre){r.libre++;return}
+      const c=tipo.comidas.find(x=>x.id===id); const o=c&&c.opciones&&c.opciones[L.op];
+      if(o&&o.cuenta) r[o.cuenta]++;
+    });
+  });
+  return r;
+}
+
+function renderWeekly(){
+  const r=countWeek();
+  const goal=(em,txt,n,max,extra="")=>{const ok=n>=max;return `<div class="goal ${ok?"ok":""}"><span class="em">${em}</span><div class="gt">${txt}${extra}<div class="bar"><i style="width:${Math.min(100,n/max*100)}%"></i></div></div><span class="n">${n}/${max}${ok?" ✓":""}</span></div>`};
+  $("#weekly").innerHTML = `<h3>📅 Esta semana</h3>`+
+    goal("🏋️","Entrenos",r.entrenos,3,' <span class="muted">(3–4)</span>')+
+    PLAN.minimos.map(m=>goal(m.emoji,m.texto,r[m.cuenta],m.veces)).join("")+
+    `<div class="goal"><span class="em">🍕</span><div class="gt">Comida libre<div class="bar"><i style="width:${Math.min(100,r.libre*100)}%;background:var(--coral)"></i></div></div><span class="n">${r.libre}/1</span></div>`+
+    `<p class="muted" style="margin:10px 0 0">Los mínimos cuentan cuando marcas la comida como hecha con esa opción.</p>`;
+}
+
+function renderWater(){
+  const n=S.agua[sel]||0;
+  $("#glasses").innerHTML=[...Array(12)].map((_,i)=>`<button class="glass ${i<n?"full":""}" data-i="${i}" aria-label="Vaso ${i+1}"></button>`).join("");
+  $("#glasses").querySelectorAll(".glass").forEach(g=>g.onclick=()=>{const i=+g.dataset.i;S.agua[sel]= (i+1===n)? i : i+1;save();renderWater();if(S.agua[sel]===10)toast("💧 ¡2,5 L conseguidos!")});
+  const l=(n*0.25).toFixed(2).replace(/\.?0+$/,"").replace(".",",");
+  $("#waterMini").textContent=`💧 ${l} / 2,5 L`;
+}
+
+function renderSupl(){
+  const hechos=S.supl[sel]||[];
+  $("#supl").innerHTML=PLAN.suplementos.map(s=>`<div class="supp ${hechos.includes(s.id)?"ok":""}" data-id="${s.id}"><span class="chk">${hechos.includes(s.id)?"✓":""}</span><div><b>${s.nombre}${s.importante?' <span class="tag libre">Importante</span>':""}</b><span>${s.dosis}</span><span>${s.cuando}</span></div></div>`).join("");
+  $("#supl").querySelectorAll(".supp").forEach(el=>el.querySelector(".chk").onclick=()=>{
+    const arr=S.supl[sel]=S.supl[sel]||[]; const i=arr.indexOf(el.dataset.id); i<0?arr.push(el.dataset.id):arr.splice(i,1); save(); renderSupl();
+  });
+  $("#suplNota").textContent=PLAN.notasSuplementos;
+}
+
+function render(){
+  const d=new Date(sel+"T12:00");
+  const f=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  $("#fecha").textContent = sel===HOY?"Hoy, "+f:f.charAt(0).toUpperCase()+f.slice(1); 
+  renderWeek();renderDayType();renderMeals();renderWater();renderWeekly();renderSupl();
+}
+
+// static content
+$("#tips").innerHTML=PLAN.recomendaciones.map(t=>`<li>${t}</li>`).join("");
+$("#alinos").textContent=PLAN.aliños;
+$("#reporte").textContent=PLAN.reporte;
+$("#foot").textContent=PLAN.version;
+document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  renderPlanner();renderCompra();
+  const v=$("#v-"+b.dataset.v); v.classList.add("animate__animated","animate__fadeIn"); window.scrollTo({top:0});
+});
+
+/* ================= SEMANA / PLANIFICADOR ================= */
+let wk = iso(monday(new Date()));
+const shiftWeek = n => {const d=new Date(wk+"T12:00");d.setDate(d.getDate()+7*n);wk=iso(d)};
+const DT = {descanso:"🛋️ Descanso",manana:"🌅 Mañana",tarde:"🌇 Tarde"};
+function wkLabel(){const ds=weekDates(wk);const a=new Date(ds[0]+"T12:00"),b=new Date(ds[6]+"T12:00");
+  const cur=iso(monday(new Date()));const rel= wk===cur?"Esta semana": (new Date(wk)>new Date(cur)?"Semana que viene":"Semana pasada");
+  return `${rel}<small>${a.getDate()} ${a.toLocaleDateString("es-ES",{month:"short"})} – ${b.getDate()} ${b.toLocaleDateString("es-ES",{month:"short"})}</small>`}
+
+// Reparte las opciones de las comidas sin elegir, priorizando los mínimos semanales.
+function autoFill(dates, reset){
+  const usos={}, cuentas={};
+  PLAN.minimos.forEach(m=>cuentas[m.cuenta]=0);
+  if(reset) dates.forEach(f=>{ if(S.plan[f]) S.plan[f]={} });
+  dates.forEach(f=>{const t=S.dias[f]; if(!t) return; const p=S.plan[f]||{};
+    PLAN.tipos[t].comidas.forEach(c=>{const i=p[c.id]; if(i==null||!c.opciones) return; const o=c.opciones[i]; if(!o) return;
+      const k=t+c.id; usos[k]=usos[k]||{}; usos[k][i]=(usos[k][i]||0)+1; if(o.cuenta) cuentas[o.cuenta]++;});});
+  dates.forEach(f=>{const t=S.dias[f]; if(!t) return; const p=S.plan[f]=S.plan[f]||{};
+    PLAN.tipos[t].comidas.forEach(c=>{const ops=c.opciones||[]; if(ops.length<2 || p[c.id]!=null) return;
+      const k=t+c.id; usos[k]=usos[k]||{};
+      let best=null,score=1e9;
+      ops.forEach((o,i)=>{ const m=o.cuenta&&PLAN.minimos.find(x=>x.cuenta===o.cuenta);
+        const sc=(m&&cuentas[o.cuenta]<m.veces? -100+cuentas[o.cuenta] : 0) + (usos[k][i]||0)*2 + i*0.1;
+        if(sc<score){score=sc;best=i} });
+      p[c.id]=best; usos[k][best]=(usos[k][best]||0)+1; const o=ops[best]; if(o.cuenta) cuentas[o.cuenta]++;});});
+}
+
+function renderPlanner(){
+  $("#wkTitle1").innerHTML=wkLabel();
+  const ds=weekDates(wk);
+  $("#pdays").innerHTML=ds.map(f=>{
+    const t=S.dias[f]; const d=new Date(f+"T12:00"); const p=S.plan[f]||{};
+    let meals="";
+    if(t){ meals=`<div class="pmeals">`+PLAN.tipos[t].comidas.filter(c=>(c.opciones||[]).length>1).map(c=>
+      `<div class="pmeal"><label>${c.icono} ${c.nombre.replace(" post-entreno","").replace(" pre-entreno","")}</label><select data-f="${f}" data-m="${c.id}" class="${c.opciones[p[c.id]]&&c.opciones[p[c.id]].cuenta?"cuenta":""}">`+
+      c.opciones.map((o,i)=>`<option value="${i}" ${p[c.id]===i?"selected":""}>${o.titulo}</option>`).join("")+`</select></div>`).join("")+`</div>`;}
+    return `<div class="pday ${t&&t!=="descanso"?"ent":""}"><h4>${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}<span>${f===HOY?"Hoy":t?"":"Sin planificar"}</span></h4>
+      <div class="chips">${Object.entries(DT).map(([k,v])=>`<button data-f="${f}" data-t="${k}" class="${t===k?"on":""}">${v}</button>`).join("")}</div>${meals}</div>`;
+  }).join("");
+  $("#pdays").querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{
+    const f=b.dataset.f; if(S.dias[f]!==b.dataset.t){S.dias[f]=b.dataset.t; S.plan[f]={}; autoFill(ds);} save(); renderAll();});
+  $("#pdays").querySelectorAll("select").forEach(x=>x.onchange=()=>{(S.plan[x.dataset.f]=S.plan[x.dataset.f]||{})[x.dataset.m]=+x.value;save();renderAll()});
+  // resumen planificado
+  const r={entrenos:0}; PLAN.minimos.forEach(m=>r[m.cuenta]=0);
+  ds.forEach(f=>{const t=S.dias[f]; if(!t) return; if(t!=="descanso") r.entrenos++;
+    PLAN.tipos[t].comidas.forEach(c=>{const o=(c.opciones||[])[(S.plan[f]||{})[c.id]]; if(o&&o.cuenta) r[o.cuenta]++})});
+  const g=(em,txt,n,max)=>`<div class="goal ${n>=max?"ok":""}"><span class="em">${em}</span><div class="gt">${txt}<div class="bar"><i style="width:${Math.min(100,n/max*100)}%"></i></div></div><span class="n">${n}/${max}${n>=max?" ✓":""}</span></div>`;
+  $("#pweekly").innerHTML=`<h3>📋 Lo planificado</h3>`+g("🏋️","Entrenos (3–4)",r.entrenos,3)+PLAN.minimos.map(m=>g(m.emoji,m.texto,r[m.cuenta],m.veces)).join("")+
+    (r["carne-roja"]<2&&ds.filter(f=>S.dias[f]==="descanso").length<2?`<p class="muted" style="margin:8px 0 0">La carne roja va en la comida de los días de descanso: con menos de 2 días de descanso no llegas al mínimo.</p>`:"");
+}
+
+/* ================= LISTA DE LA COMPRA ================= */
+function parse(str){return (str||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>{const [k,q]=x.split(/\s+/);return [k,+q]})}
+function needs(){
+  const tot={}; const ds=weekDates(wk); let sinPlan=0;
+  ds.forEach(f=>{const t=S.dias[f]; if(!t){sinPlan++;return}
+    PLAN.tipos[t].comidas.forEach(c=>{const cp=(PLAN.compra[t]||{})[c.id]; if(!cp) return;
+      const L=(S.log[f]||{})[c.id]; if(L&&L.libre) return;
+      const ops=c.opciones||[]; let i= L&&L.op!=null? L.op : (S.plan[f]||{})[c.id]; if(ops.length===1) i=0;
+      const o=ops[i];
+      if(!(o&&o.sinBase)) parse(cp.base).forEach(([k,q])=>tot[k]=(tot[k]||0)+q);
+      if(cp.ops&&i!=null) parse(cp.ops[i]).forEach(([k,q])=>tot[k]=(tot[k]||0)+q);
+    });});
+  return {tot,sinPlan};
+}
+function fmt(k,q){const u=PLAN.ingredientes[k].u;
+  if(u==="g") return q>=1000? (q/1000).toFixed(2).replace(/\.?0+$/,"").replace(".",",")+" kg" : q+" g";
+  if(u==="ml") return q>=1000? (q/1000).toFixed(2).replace(/\.?0+$/,"").replace(".",",")+" L" : q+" ml";
+  const pl={pieza:"piezas",ración:"raciones",huevo:"huevos",vasito:"vasitos",tortita:"tortitas",tostadita:"tostaditas",lata:"latas",onza:"onzas"};
+  return q+" "+(q===1?u:pl[u]||u);
+}
+function extraNote(k,q){
+  if(k==="huevos") return q>=6?`≈ ${Math.ceil(q/6)} docena${q>6?"s":""}`:"";
+  if(k==="atun") return "";
+  if(k==="aguacate") return `≈ ${Math.max(1,Math.ceil(q/150))} aguacate${q>150?"s":""}`;
+  if(k==="chocolate") return "";
+  return PLAN.ingredientes[k].nota||"";
+}
+function renderCompra(){
+  $("#wkTitle2").innerHTML=wkLabel();
+  const {tot,sinPlan}=needs(); const hechos=S.compra[wk]=S.compra[wk]||[];
+  $("#compraWarn").innerHTML= sinPlan===7? `<div class="warn">Aún no has planificado esta semana. Ve a la pestaña <b>Semana</b> y marca qué días entrenas.</div>` :
+    sinPlan? `<div class="warn">Hay ${sinPlan} día${sinPlan>1?"s":""} sin planificar; no cuentan en la lista.</div>`:"";
+  const cats={}; Object.keys(PLAN.ingredientes).forEach(k=>{ if(tot[k]){const c=PLAN.ingredientes[k].cat;(cats[c]=cats[c]||[]).push(k)} });
+  $("#compra").innerHTML=Object.entries(cats).map(([c,ks])=>`<div class="panel cat"><h3>${c}<span>${ks.filter(k=>hechos.includes(k)).length}/${ks.length}</span></h3>`+
+    ks.map(k=>{const n=extraNote(k,tot[k]);return `<div class="ci ${hechos.includes(k)?"ok":""}" data-k="${k}"><span class="chk">${hechos.includes(k)?"✓":""}</span><span class="cn">${PLAN.ingredientes[k].n}${n?`<small>${n}</small>`:""}</span><span class="cq">${fmt(k,tot[k])}</span></div>`}).join("")+`</div>`).join("");
+  $("#siempre").innerHTML=PLAN.siempreEnCasa.map((x,i)=>{const k="s"+i;return `<div class="ci ${hechos.includes(k)?"ok":""}" data-k="${k}"><span class="chk">${hechos.includes(k)?"✓":""}</span><span class="cn">${x}</span></div>`}).join("");
+  const ex=S.extra[wk]||[];
+  $("#extras").innerHTML=ex.length? ex.map((x,i)=>{const k="e"+i;return `<div class="ci ${hechos.includes(k)?"ok":""}" data-k="${k}"><span class="chk">${hechos.includes(k)?"✓":""}</span><span class="cn">${x}</span><button class="arrow" style="width:30px;height:30px;font-size:.8rem;box-shadow:none;background:var(--bg)" data-del="${i}">✕</button></div>`}).join("") : `<p class="muted" style="margin:0">Nada añadido.</p>`;
+  document.querySelectorAll("#v-compra .ci").forEach(el=>el.onclick=e=>{
+    if(e.target.dataset.del!=null){ex.splice(+e.target.dataset.del,1);S.extra[wk]=ex;S.compra[wk]=hechos.filter(k=>k[0]!=="e");save();renderCompra();return}
+    const k=el.dataset.k,i=hechos.indexOf(k); i<0?hechos.push(k):hechos.splice(i,1); save(); renderCompra();});
+}
+$("#extraAdd").onclick=()=>{const v=$("#extraIn").value.trim(); if(!v) return; (S.extra[wk]=S.extra[wk]||[]).push(v); $("#extraIn").value=""; save(); renderCompra()};
+$("#extraIn").onkeydown=e=>{if(e.key==="Enter")$("#extraAdd").click()};
+$("#share").onclick=async()=>{
+  const {tot}=needs(); const hechos=S.compra[wk]||[]; const cats={};
+  Object.keys(PLAN.ingredientes).forEach(k=>{ if(tot[k]&&!hechos.includes(k)){const c=PLAN.ingredientes[k].cat;(cats[c]=cats[c]||[]).push(`• ${PLAN.ingredientes[k].n}: ${fmt(k,tot[k])}`)} });
+  let txt="🛒 Lista de la compra ("+wkLabel().replace(/<small>/," · ").replace(/<\/small>/,"")+")\n";
+  for(const [c,l] of Object.entries(cats)) txt+=`\n${c.toUpperCase()}\n${l.join("\n")}\n`;
+  const ex=(S.extra[wk]||[]).filter((_,i)=>!hechos.includes("e"+i)); if(ex.length) txt+=`\nOTRAS COSAS\n${ex.map(x=>"• "+x).join("\n")}\n`;
+  try{ if(navigator.share) await navigator.share({text:txt}); else {await navigator.clipboard.writeText(txt); toast("Lista copiada 📋")} }catch(e){}
+};
+document.querySelectorAll(".wkhead .arrow").forEach(b=>b.onclick=()=>{shiftWeek(+b.dataset.w);renderPlanner();renderCompra()});
+$("#reparto").onclick=()=>{autoFill(weekDates(wk),true);save();renderAll();toast("Opciones repartidas 🔀")};
+$("#goCompra").onclick=()=>document.querySelector('.tabbar button[data-v=compra]').click();
+function renderAll(){render();renderPlanner();renderCompra()}
+renderAll();
+// refresh at midnight / when coming back to the app
+document.addEventListener("visibilitychange",()=>{if(!document.hidden && iso(new Date())!==HOY) location.reload()});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

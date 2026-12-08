@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Albita</title>
+<meta name="theme-color" content="#2F6B4F">
+<link rel="icon" href="menu/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css">
+<style>
+@font-face{font-family:"Adventor";src:url(fonts/texgyreadventor-regular.otf);font-weight:400}
+@font-face{font-family:"Adventor";src:url(fonts/texgyreadventor-bold.otf);font-weight:700}
+body{margin:0;background:#F6F1E9;color:#1F2A24;font-family:"Century Gothic",CenturyGothic,"Adventor",sans-serif}
+main{max-width:560px;margin:0 auto;padding:48px 20px}
+small{letter-spacing:.16em;text-transform:uppercase;color:#2F6B4F;font-weight:700;font-size:.75rem}
+h1{font-size:2.4rem;margin:8px 0 6px;line-height:1.05}
+h1 span{color:#2F6B4F}
+p.lead{color:#6B746E;margin:0 0 28px}
+a.card{display:flex;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(31,42,36,.06),0 8px 24px rgba(31,42,36,.06);transition:transform .2s}
+a.card:hover{transform:translateY(-2px)}
+a.card img{width:56px;height:56px;border-radius:14px}
+a.card b{display:block;font-size:1.05rem}
+a.card span{color:#6B746E;font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+  <small>Hecho con cariño</small>
+  <h1>Cosas para <span>Albita</span></h1>
+  <p class="lead">Todo lo que te comparto, en un sitio.</p>
+  <a class="card animate__animated animate__fadeInUp" href="menu/">
+    <img src="menu/icon-192.png" alt="">
+    <div><b>Qué toca</b><span>Tu menú: qué comer hoy, plan de la semana y lista de la compra.</span></div>
+  </a>
+  <a class="card animate__animated animate__fadeInUp" href="menu/plan-nutricional.pdf" style="animation-delay:.1s">
+    <img src="menu/icon-192.png" alt="" style="filter:hue-rotate(160deg)">
+    <div><b>Plan nutricional (PDF)</b><span>El plan completo para descargar o imprimir.</span></div>
+  </a>
+</main>
+</body>
+</html>
