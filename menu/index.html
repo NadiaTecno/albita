@@ -223,6 +223,7 @@ const parse=s=>(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>{const
 function dishesFor(t,c){const ops=c.opciones||[];const out=[];
   (ops.length?ops.map((_,i)=>i):[null]).forEach(op=>{const k=slotKey(t,c,op);PLATOS.filter(p=>p.para.includes(k)).forEach(p=>out.push({p,op}))});return out}
 const dishById=id=>PLATOS.find(p=>p.id===id);
+const evita=p=>{const ev=GUSTOS.evitar;return !!(p&&((p.atun&&ev.includes("atun"))||Object.values(p.v||{}).some(v=>ev.includes(v))||p.para.some(k=>parse(ING[k]).some(([x])=>ev.includes(x)))))};
 const usaAtun=(p,sw)=>!!(p.atun||(p.v&&p.v.prot_blanca==="atun_p")||(sw&&sw.prot_blanca==="atun_p"));
 
 /* Reparte opciones y platos para los días decididos. reset=true rehace todo. */
@@ -242,20 +243,22 @@ function genWeek(dates,reset){
     comidas(t).forEach(c=>{ const ops=c.opciones||[]; let op=null;
       if(ops.length===1) op=0;
       else if(ops.length>1){ const k=t+c.id; usoOp[k]=usoOp[k]||{}; let best=0,score=1e9;
+        const pref=GUSTOS.preferir[t+"."+c.id];
         ops.forEach((o,i)=>{const mn=o.cuenta&&PLAN.minimos.find(x=>x.cuenta===o.cuenta);
-          const sc=(mn&&cuentas[o.cuenta]<mn.veces?-100+cuentas[o.cuenta]:0)+(usoOp[k][i]||0)*2+Math.random()*0.5+i*0.1;
+          const malo=parse(ING[slotKey(t,c,i)]).some(([x])=>GUSTOS.evitar.includes(x))||!PLATOS.some(p=>p.para.includes(slotKey(t,c,i))&&!evita(p));
+          const sc=(mn&&cuentas[o.cuenta]<mn.veces?-100+cuentas[o.cuenta]:0)+(usoOp[k][i]||0)*2+Math.random()*0.5+i*0.1+(malo?500:0)+(pref===i?-1000:0);
           if(sc<score){score=sc;best=i}});
         op=best; usoOp[k][op]=(usoOp[k][op]||0)+1; const o=ops[op]; if(o.cuenta)cuentas[o.cuenta]++; }
       const cand=PLATOS.filter(p=>p.para.includes(slotKey(t,c,op)));
       if(!cand.length){ m[c.id]={op,dish:null}; return; }
       let pick=null,ps=1e9;
-      cand.forEach(p=>{ const sc=(usoPlato[p.id]||0)*3+(usaAtun(p)&&atun>=1?50:0)+Math.random(); if(sc<ps){ps=sc;pick=p} });
+      cand.forEach(p=>{ const sc=(usoPlato[p.id]||0)*3+(usaAtun(p)&&atun>=1?50:0)+(evita(p)?500:0)+Math.random(); if(sc<ps){ps=sc;pick=p} });
       usoPlato[pick.id]=(usoPlato[pick.id]||0)+1; if(usaAtun(pick))atun++;
       m[c.id]={op,dish:pick.id};
     });
   });
 }
-function entry(f,c){const t=tipoDe(f);if(!t)return null;if(!S.menu[f]||S.menu[f]._t!==t)genWeek(weekOf(f));return S.menu[f]&&S.menu[f][c.id]}
+function entry(f,c){const t=tipoDe(f);if(!t)return null;if(S.menu[f]&&Object.entries(S.menu[f]).some(([k,e])=>k!=="_t"&&e&&e.dish&&!dishById(e.dish)))delete S.menu[f];if(!S.menu[f]||S.menu[f]._t!==t)genWeek(weekOf(f));return S.menu[f]&&S.menu[f][c.id]}
 
 /* ---------- ingredientes de una comida concreta ---------- */
 const PL={pieza:"piezas","ración":"raciones",huevo:"huevos",vasito:"vasitos",tortita:"tortitas",tostadita:"tostaditas",lata:"latas",onza:"onzas",ud:"ud"};
@@ -279,7 +282,7 @@ function ingredientes(f,c){
     const g=GRUPOS[k]; const alts=g&&g.alts(q,ctx);
     if(g&&alts&&alts.length){
       let v=sw[k]||(p&&p.v&&p.v[k])||g.def; let a=alts.find(x=>x[0]===v)||alts[0]; v=a[0];
-      const vi=info(v); return {k,v,n:vi.n,q:a[1],u:vi.u,fn:g.fn,swapped:!!sw[k],alts:alts.filter(x=>x[0]!==v),shop:v,cat:vi.cat};
+      const vi=info(v); return {k,v,n:vi.n,q:a[1],u:vi.u,fn:g.fn,swapped:!!sw[k],alts:alts.filter(x=>x[0]!==v&&!GUSTOS.evitar.includes(x[0])),shop:v,cat:vi.cat};
     }
     const ii=info(k); return {k,v:k,n:ii.n,q,u:ii.u,fn:null,alts:null,shop:ii.shop||k,cat:ii.cat};
   });
@@ -321,7 +324,7 @@ function renderHoy(){
     if(c.nota) h+=`<p class="note">⏱️ ${esc(c.nota)}</p>`;
     const ds=dishesFor(t,c);
     if(ds.length>1) h+=`<button class="swapdish" id="swapdish" aria-expanded="${dishOpen}">🔄 Cambiar plato</button>`+(dishOpen?`<div class="dishlist">${
-      [...new Set(ds.map(x=>x.op))].map(op=>{const oo=(c.opciones||[])[op];return `<p>${oo?esc(oo.titulo):"Platos"}</p>`+ds.filter(x=>x.op===op).map(x=>`<button class="dopt ${x.p.id===p.id?"cur":""}" data-dish="${x.p.id}" data-op="${op}">${esc(x.p.n)}</button>`).join("")}).join("")}</div>`:"");
+      [...new Set(ds.map(x=>x.op))].map(op=>{const oo=(c.opciones||[])[op];return `<p>${oo?esc(oo.titulo):"Platos"}</p>`+ds.filter(x=>x.op===op).map(x=>`<button class="dopt ${x.p.id===p.id?"cur":""}" data-dish="${x.p.id}" data-op="${op}">${esc(x.p.n)}${evita(x.p)?" · lleva algo que no te gusta":""}</button>`).join("")}).join("")}</div>`:"");
     const items=ingredientes(f,c);
     h+=`<h3 class="sec">Ingredientes</h3><ul class="ing">`+items.map(it=>{
       const open=openMiss===it.k; const qtxt=it.verd?"cantidad libre":fq(it.q,it.u);
@@ -407,7 +410,7 @@ function renderSemana(){
     h+=decided.map(f=>{const t=tipoDe(f),d=D(f);
       const rows=comidas(t).filter(c=>!["ayunas","durante"].includes(c.id)).map(c=>{const e=entry(f,c),p=e&&e.dish&&dishById(e.dish);if(!p)return "";const key=f+"|"+c.id,ed=editing===key;const o=(c.opciones||[])[e.op];
         return `<div class="wrow"><span class="wl">${c.icono} ${esc(c.nombre.replace(" post-entreno","").replace(" pre-entreno","").replace("Batido o papilla","Batido"))}</span><button class="wdish" data-go="${f}" data-meal="${c.id}">${esc(p.n)}${o&&(c.opciones||[]).length>1?`<small>${esc(o.titulo)}</small>`:""}</button>${dishesFor(t,c).length>1?`<button class="wedit" data-edit="${key}">${ed?"Listo":"Cambiar"}</button>`:"<span></span>"}
-        ${ed?`<select data-f="${f}" data-meal="${c.id}">${dishesFor(t,c).map(x=>`<option value="${x.p.id}|${x.op}" ${x.p.id===p.id?"selected":""}>${(c.opciones||[]).length>1?esc((c.opciones[x.op].titulo.split(" · ")[0]))+" · ":""}${esc(x.p.n)}</option>`).join("")}</select>`:""}</div>`}).join("");
+        ${ed?`<select data-f="${f}" data-meal="${c.id}">${dishesFor(t,c).map(x=>`<option value="${x.p.id}|${x.op}" ${x.p.id===p.id?"selected":""}>${(c.opciones||[]).length>1?esc((c.opciones[x.op].titulo.split(" · ")[0]))+" · ":""}${esc(x.p.n)}${evita(x.p)?" (no te gusta)":""}</option>`).join("")}</select>`:""}</div>`}).join("");
       return `<div class="pday ${t!=="descanso"?"ent":""}"><h4>${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"}).replace(/^./,x=>x.toUpperCase())}<span>${PLAN.tipos[t].corto}</span></h4>${rows}</div>`}).join("");
     h+=`<button class="bigbtn soft" id="regen">🔀 Darme otros platos para esta semana</button><button class="bigbtn green" id="goCompra">🛒 Ver la lista de la compra</button>`;
     // mínimos
@@ -514,6 +517,8 @@ document.addEventListener("change",e=>{const s=e.target;if(s.tagName!=="SELECT"|
   S.menu[s.dataset.f][s.dataset.meal]={op:op==="null"?null:+op,dish};delete S.sw[s.dataset.f+"|"+s.dataset.meal];editing=null;render();toast("Plato cambiado")});
 document.addEventListener("keydown",e=>{if(e.target.id==="extraIn"&&e.key==="Enter")$("#extraAdd").click()});
 
+// rehacer los menús de hoy en adelante cuando cambian los gustos
+if(S.gustosV!==1){Object.keys(S.menu).forEach(f=>{if(f>=HOY)delete S.menu[f]});S.gustosV=1;save()}
 $("#foot").textContent=PLAN.version;
 render();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(new Date())!==HOY)location.reload()});
