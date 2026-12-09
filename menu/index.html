@@ -518,7 +518,7 @@ document.addEventListener("change",e=>{const s=e.target;if(s.tagName!=="SELECT"|
 document.addEventListener("keydown",e=>{if(e.target.id==="extraIn"&&e.key==="Enter")$("#extraAdd").click()});
 
 // rehacer los menús de hoy en adelante cuando cambian los gustos
-if(S.gustosV!==1){Object.keys(S.menu).forEach(f=>{if(f>=HOY)delete S.menu[f]});S.gustosV=1;save()}
+if(S.gustosV!==2){Object.keys(S.menu).forEach(f=>{if(f>=HOY)delete S.menu[f]});S.gustosV=2;save()}
 $("#foot").textContent=PLAN.version;
 render();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(new Date())!==HOY)location.reload()});
