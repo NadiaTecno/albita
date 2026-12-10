@@ -58,8 +58,7 @@ const PLAN = {
         { id: "face-pull", n: "Face pull", series: ["12-15", "12-15"], nota: "Cuerda a la cara, separa las manos al final. Error común: peso excesivo.", video: "https://www.youtube.com/shorts/5Yu8DTe4BAQ" },
         { id: "triceps-2manos", n: "Tríceps en polea alta a dos manos", series: ["10-12"] },
         { id: "frances", n: "Tríceps francés con mancuerna a una mano", series: ["12-15"], nota: "Como el «Press francés a una mano con mancuerna» de MagmoFit, pero con la mano de apoyo en el codo, no en el bíceps.", buscar: "press francés a una mano con mancuerna MagmoFit" }
-      ],
-      fin: "Abdomen: a valorar con Javier."
+      ]
     },
     {
       id: "P2", nombre: "Pierna 2", dias: "Lunes o viernes", dow: [1, 5], icono: "🍑",
@@ -78,5 +77,15 @@ const PLAN = {
         { id: "soleo", n: "Sóleo sentado (máquina o prensa)", series: ["13-15", "11-13"], nota: "Rodillas flexionadas." }
       ]
     }
-  ]
+  ],
+  // Abdomen (10/12/2026): circuito opcional que se puede añadir al final de cualquier sesión.
+  abdomen: {
+    fecha: "10/12/2026",
+    nota: "Circuito: haz los tres seguidos y repite (2 vueltas). En el Pallof, primero un lado y en la siguiente vuelta el otro.",
+    ej: [
+      { id: "abd-pallof", n: "Pallof press (o Pallof walkout)", series: ["10", "10"], ss: "C", nota: "Pallof press 2×10, o Pallof walkout 2×8. Primero un lado y en el siguiente circuito el otro.", videos: [["Vídeo 1", "https://www.youtube.com/shorts/ZUEtG54s1_s"], ["Vídeo 2", "https://www.youtube.com/watch?v=FjMofGI6rz8"]] },
+      { id: "abd-birddog", n: "Bird dog", series: ["12", "12"], ss: "C", sinPeso: true, nota: "12 por lado. Importante: buscamos el control, la concentración y la estabilidad." },
+      { id: "abd-tronco", n: "Elevación de tronco en el suelo", series: ["RIR 2-3", "RIR 2-3"], ss: "C", sinPeso: true, nota: "Las que salgan dejando 2 o 3 repeticiones en recámara (RIR 2/3). Muy controlado, piernas dobladas, el tronco sube muy poco. Puedes ponerte una mano en el abdomen para ver cómo trabaja. No lo lleves al fallo." }
+    ]
+  }
 };

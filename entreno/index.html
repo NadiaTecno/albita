@@ -76,6 +76,7 @@ header h1 span{color:var(--green)}
 .sets .h{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .sn{font-size:.72rem;color:var(--muted);line-height:1.15}
 .sn b{display:block;color:var(--ink);font-size:.8rem}
+.sets input:disabled{opacity:.45}
 .sets input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 6px;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
 .sets input::placeholder{color:#a9aea9}
 .tick{width:44px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font-size:18px}
@@ -165,9 +166,11 @@ const D=s=>new Date(s+"T00:00:00");
 const fmt=s=>D(s).toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});
 const HOY=iso(new Date());
 const SES={};PLAN.sesiones.forEach(s=>SES[s.id]=s);
-const EX={};PLAN.sesiones.forEach(s=>s.ej.forEach(e=>{if(!EX[e.id])EX[e.id]=e}));
-const rango=r=>{const m=String(r).split("-").map(Number);return {lo:m[0],hi:m[1]||m[0]}};
-const repTxt=r=>String(r).replace("-","–");
+const ABD=(PLAN.abdomen&&PLAN.abdomen.ej)||[];
+const EX={};PLAN.sesiones.forEach(s=>s.ej.forEach(e=>{if(!EX[e.id])EX[e.id]=e}));ABD.forEach(e=>EX[e.id]=e);
+const ejDe=r=>SES[r.s].ej.concat(r.abd?ABD:[]);
+const rango=r=>{if(/RIR/.test(r))return {lo:"",hi:0};const m=String(r).replace(/[^0-9-]/g,"").split("-").map(Number);return {lo:m[0]||"",hi:m[1]||m[0]||0}};
+const repTxt=r=>String(r).replace("-","/");
 const lunes=s=>{const d=D(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 const semana=s=>{const a=D(lunes(s));return Array.from({length:7},(_,i)=>{const d=new Date(a);d.setDate(a.getDate()+i);return iso(d)})};
 
@@ -182,9 +185,9 @@ function diaMenu(f){try{const m=JSON.parse(localStorage.getItem("queToca-albita-
 let tab="hoy", fecha=HOY, sid=null;
 const rid=(f,s)=>f+"_"+s;
 function blanco(f,s){const r={f,s,ex:{},cal:{},nota:"",upd:0};SES[s].ej.forEach(e=>r.ex[e.id]={sets:e.series.map(()=>({kg:"",reps:"",ok:false})),nota:"",mol:false});return r}
-function reg(){const id=rid(fecha,sid);if(!S.reg[id])return blanco(fecha,sid);const r=S.reg[id];SES[sid].ej.forEach(e=>{if(!r.ex[e.id])r.ex[e.id]=blanco(fecha,sid).ex[e.id]});return r}
+function reg(){const id=rid(fecha,sid);if(!S.reg[id])return blanco(fecha,sid);const r=S.reg[id];ejDe(r).forEach(e=>{if(!r.ex[e.id])r.ex[e.id]={sets:e.series.map(()=>({kg:"",reps:"",ok:false})),nota:"",mol:false}});return r}
 let R=null;
-function tocar(){R.upd=Date.now();const vacio=!Object.values(R.ex).some(x=>x.sets.some(s=>s.ok||s.kg||s.reps)||x.nota||x.mol)&&!Object.values(R.cal).some(Boolean)&&!R.nota;
+function tocar(){R.upd=Date.now();const vacio=!Object.values(R.ex).some(x=>x.sets.some(s=>s.ok||s.kg||s.reps)||x.nota||x.mol)&&!Object.values(R.cal).some(Boolean)&&!R.nota&&!R.abd;
   if(vacio)delete S.reg[rid(R.f,R.s)];else S.reg[rid(R.f,R.s)]=R;save();setStatus("Guardado ✓")}
 function setStatus(t){const el=$("#status");if(el){el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=""},2000)}}
 const hecha=r=>Object.values(r.ex).some(x=>x.sets.some(s=>s.ok));
@@ -204,7 +207,7 @@ function ultima(eid,antes){
 }
 // Sube peso si la última vez llegó al máximo del rango en todas las series.
 function subir(e,antes){const l=ultima(e.id,antes);if(!l)return false;const ok=l.sets.filter(s=>s.ok);if(ok.length<e.series.length)return false;
-  return e.series.every((r,i)=>ok[i]&&+ok[i].reps>=rango(r).hi)}
+  return !e.sinPeso&&e.series.every((r,i)=>ok[i]&&rango(r).hi&&+ok[i].reps>=rango(r).hi)}
 
 // ---------- temporizador ----------
 let tEnd=0,tTot=0,tInt=null;
@@ -221,7 +224,7 @@ function ficha(e){
    <p class="muted">${e.series.length} series: ${e.series.map(repTxt).join(" · ")} repeticiones</p>
    ${e.nota?`<p>${esc(e.nota)}</p>`:`<p class="muted">Javier no da indicaciones especiales para este: técnica limpia y controlada.</p>`}
    ${e.cuidado?`<div class="care">⚠️ ${esc(e.cuidado)}</div>`:""}
-   ${e.video?`<a class="vid" target="_blank" rel="noopener" href="${esc(e.video)}">▶ Vídeo de Javier</a> `:""}<a class="vid" style="background:none" target="_blank" rel="noopener" href="${yt}">Buscar vídeos de técnica</a>`;
+   ${e.video?`<a class="vid" target="_blank" rel="noopener" href="${esc(e.video)}">▶ Vídeo de Javier</a> `:""}${(e.videos||[]).map(([t,u])=>`<a class="vid" target="_blank" rel="noopener" href="${esc(u)}">▶ ${esc(t)}</a> `).join("")}<a class="vid" style="background:none" target="_blank" rel="noopener" href="${yt}">Buscar vídeos de técnica</a>`;
   $("#scrim").hidden=false;$("#sheet").hidden=false;$("#shx").focus();$("#shx").onclick=cerrar;
 }
 function cerrar(){$("#scrim").hidden=true;$("#sheet").hidden=true}
@@ -242,19 +245,21 @@ function vHoy(){
   const nc=Ss.calent.filter((c,i)=>R.cal[i]).length;
   h+=`<section class="panel cal"><h3>Antes de empezar <span class="muted">${nc}/${Ss.calent.length}</span></h3>${Ss.calent.map((c,i)=>`<label class="citem"><input type="checkbox" data-cal="${i}" ${R.cal[i]?"checked":""}><span><span class="cn">${esc(c.n)}</span> <span class="cd">${esc(c.dosis)}</span>${c.nota?`<div class="cx">${esc(c.nota)}</div>`:""}${c.video?`<a class="vid" target="_blank" rel="noopener" href="${esc(c.video)}">▶ Ver vídeo</a>`:""}</span></label>`).join("")}</section>`;
   // ejercicios
-  Ss.ej.forEach((e,k)=>{
+  const LISTA=ejDe(R);
+  LISTA.forEach((e,k)=>{
+    if(k===Ss.ej.length)h+=`<section class="panel" style="margin-top:18px"><h3>🧘‍♀️ Abdomen <button class="lk" data-abd style="float:right">Quitar</button></h3><p class="muted" style="margin:0">${esc(PLAN.abdomen.nota)}</p></section>`;
     const L=R.ex[e.id],last=ultima(e.id,fecha),up=subir(e,fecha),ok=L.sets.length&&L.sets.every(s=>s.ok);
-    const prev=Ss.ej[k-1],next=Ss.ej[k+1],ssI=e.ss?(prev&&prev.ss===e.ss?2:1):0;
-    const cls=e.ss?(next&&next.ss===e.ss?"ssfirst":"sslast"):"";
+    const prev=LISTA[k-1],next=LISTA[k+1];let ssI=0;if(e.ss){ssI=1;for(let j=k-1;j>=0&&LISTA[j].ss===e.ss;j--)ssI++}
+    const cls=e.ss?((prev&&prev.ss===e.ss?"sslast ":"")+(next&&next.ss===e.ss?"ssfirst":"")):"";
     h+=`<section class="ex ${ok?"ok":""} ${cls}" data-ex="${e.id}">
-      <div class="exhead"><div class="exname">${e.ss?`<span class="ssl">Superserie ${e.ss}${ssI}${ssI===1?" · sin descanso, pasa al siguiente":""}</span>`:""}${esc(e.n)}</div><button class="info" data-info="${e.id}" aria-label="Indicaciones de ${esc(e.n)}">i</button></div>
-      <div class="target">${e.series.map(repTxt).join(" · ")} reps${e.video?" · ▶ vídeo en la i":""}${up?`<span class="up">↑ sube peso</span>`:""}</div>
+      <div class="exhead"><div class="exname">${e.ss?`<span class="ssl">${e.ss==="C"?"Circuito "+ssI+"/3":"Superserie "+e.ss+ssI}${next&&next.ss===e.ss?" · sin descanso, pasa al siguiente":""}</span>`:""}${esc(e.n)}</div><button class="info" data-info="${e.id}" aria-label="Indicaciones de ${esc(e.n)}">i</button></div>
+      <div class="target">${e.series.map(repTxt).join(" · ")}${/RIR/.test(e.series[0])?" (las que salgan)":" reps"}${e.video||e.videos?" · ▶ vídeo en la i":""}${up?`<span class="up">↑ sube peso</span>`:""}</div>
       ${e.cuidado?`<div class="care">⚠️ ${esc(e.cuidado)}</div>`:""}
       <div class="sets"><span class="h">serie</span><span class="h">kg</span><span class="h">reps</span><span></span>
       ${L.sets.map((s,i)=>{const ls=last&&(last.sets[i]||last.sets[last.sets.length-1]);const r=e.series[i]||e.series[e.series.length-1];
         const kp=ls&&ls.kg!==""?ls.kg:"";const rp=rango(r).lo;
         return `<span class="sn"><b>${i+1}</b>${repTxt(r)}</span>
-        <input id="kg-${e.id}-${i}" inputmode="decimal" placeholder="${esc(kp||"–")}" value="${esc(s.kg)}" data-f="kg" data-i="${i}" aria-label="Serie ${i+1}, kilos">
+        <input id="kg-${e.id}-${i}" inputmode="decimal" ${e.sinPeso?"disabled":""} placeholder="${e.sinPeso?"—":esc(kp||"–")}" value="${esc(s.kg)}" data-f="kg" data-i="${i}" aria-label="Serie ${i+1}, kilos">
         <input id="rp-${e.id}-${i}" inputmode="numeric" placeholder="${rp}" value="${esc(s.reps)}" data-f="reps" data-i="${i}" aria-label="Serie ${i+1}, repeticiones">
         <button class="tick" data-tick="${i}" aria-pressed="${s.ok}" aria-label="Serie ${i+1} hecha">✓</button>`}).join("")}</div>
       <div class="exfoot"><button class="mol" data-mol aria-pressed="${L.mol}">${L.mol?"⚠️ Molestia":"¿Molestia?"}</button><button class="lk" data-nota>${L.nota?"Editar nota":"Añadir nota"}</button></div>
@@ -262,22 +267,25 @@ function vHoy(){
     </section>`;
   });
   if(Ss.fin)h+=`<p class="fin">${esc(Ss.fin)}</p>`;
+  if(ABD.length&&!R.abd)h+=`<button class="btn sec" data-abd>🧘‍♀️ Añadir abdomen (circuito de Javier)</button>`;
   h+=`<section class="panel"><h3>¿Qué tal ha ido?</h3><textarea id="snota" placeholder="Energía, sueño, algo raro… (esto también le llega a Javier)">${esc(R.nota)}</textarea><button class="btn" id="fin">Terminar entreno</button></section>`;
   $("#main").innerHTML=h;
 }
+function reg2(){ejDe(R).forEach(e=>{if(!R.ex[e.id])R.ex[e.id]={sets:e.series.map(()=>({kg:"",reps:"",ok:false})),nota:"",mol:false}})}
 function hoyClick(ev){
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.s){sid=b.dataset.s;render(true);return}
   if(b.dataset.rest){S.aj.descanso=+b.dataset.rest;save();render();return}
   if(b.dataset.info){ficha(EX[b.dataset.info]);return}
+  if(b.dataset.abd!==undefined){R.abd=!R.abd;reg2();tocar();render();return}
   if(b.id==="fin"){tocar();const n=Object.values(R.ex).reduce((a,x)=>a+x.sets.filter(s=>s.ok).length,0);
     b.textContent=n?`¡Hecho! ${n} series 💪`:"Guardado";b.classList.add("animate__animated","animate__tada");setTimeout(()=>{setTab("javi")},1300);return}
   const c=b.closest("[data-ex]");if(!c)return;const eid=c.dataset.ex,L=R.ex[eid],e=EX[eid];
   if(b.dataset.tick!==undefined){const i=+b.dataset.tick,s=L.sets[i];
-    if(!s.ok){const kg=$(`#kg-${eid}-${i}`),rp=$(`#rp-${eid}-${i}`);if(s.kg==="")s.kg=kg.placeholder==="–"?"":kg.placeholder;if(s.reps==="")s.reps=rp.placeholder;s.ok=true;tocar();render();
-      const Ss=SES[sid],k=Ss.ej.findIndex(x=>x.id===eid),nx=Ss.ej[k+1];
+    if(!s.ok){const kg=$(`#kg-${eid}-${i}`),rp=$(`#rp-${eid}-${i}`);if(s.kg==="")s.kg=/^[–—]$/.test(kg.placeholder)?"":kg.placeholder;if(s.reps==="")s.reps=rp.placeholder;s.ok=true;tocar();render();
+      const LL=ejDe(R),k=LL.findIndex(x=>x.id===eid),nx=LL[k+1];
       const sigueSS=e.ss&&nx&&nx.ss===e.ss;const ultimaSerie=i===L.sets.length-1;
-      if(!sigueSS&&!(ultimaSerie&&!e.ss))timer(S.aj.descanso,e.ss?"Superserie · descansa":"Descansa · siguiente serie");
+      if(!sigueSS&&!(ultimaSerie&&!e.ss))timer(S.aj.descanso,e.ss==="C"?"Vuelta hecha · descansa":e.ss?"Superserie · descansa":"Descansa · siguiente serie");
       else if(ultimaSerie&&!e.ss&&nx)timer(S.aj.descanso,"Siguiente: "+nx.n);
     } else {s.ok=false;tocar();render()}return}
   if(b.dataset.mol!==undefined){L.mol=!L.mol;tocar();render();return}
@@ -292,17 +300,17 @@ function hoyInput(ev){const t=ev.target;
 }
 
 // ---------- pantalla: progreso ----------
-const linea=L=>L.sets.filter(s=>s.ok).map(s=>`${s.kg||"–"}×${s.reps}`).join("  ");
+const linea=L=>L.sets.filter(s=>s.ok).map(s=>s.kg?`${s.kg}×${s.reps}`:`${s.reps} reps`).join("  ");
 function vHist(){
   $("#badge").textContent="Progreso";
   const regs=Object.values(S.reg).sort((a,b)=>b.f.localeCompare(a.f)||b.upd-a.upd);
-  const ids=[...new Set(PLAN.sesiones.flatMap(s=>s.ej.map(e=>e.id)))];
+  const ids=[...new Set(PLAN.sesiones.flatMap(s=>s.ej.map(e=>e.id)).concat(ABD.filter(e=>!e.sinPeso).map(e=>e.id)))];
   const sel=S.aj.graf&&EX[S.aj.graf]?S.aj.graf:"hack-diagonal";
   let h=`<section class="panel"><h3>Peso de tu mejor serie</h3><select class="full" id="grafsel" aria-label="Ejercicio">${ids.map(id=>`<option value="${id}" ${id===sel?"selected":""}>${esc(EX[id].n)}</option>`).join("")}</select>${grafico(sel,regs)}</section>`;
   if(!regs.length)h+=`<p class="empty">Aún no hay entrenos. Cuando apuntes el primero en <b>Entreno</b>, aparecerá aquí.</p>`;
   regs.forEach(r=>{const s=SES[r.s];if(!s)return;const id=rid(r.f,r.s);
-    const filas=s.ej.filter(e=>r.ex[e.id]&&(r.ex[e.id].sets.some(x=>x.ok)||r.ex[e.id].mol)).map(e=>{const L=r.ex[e.id];return `<div class="ln"><span>${esc(e.n)}${L.mol?" ⚠️":""}${L.nota?` <span class="muted">· ${esc(L.nota)}</span>`:""}</span><span>${esc(linea(L))}</span></div>`}).join("");
-    const mol=s.ej.some(e=>r.ex[e.id]&&r.ex[e.id].mol);
+    const filas=ejDe(r).filter(e=>r.ex[e.id]&&(r.ex[e.id].sets.some(x=>x.ok)||r.ex[e.id].mol)).map(e=>{const L=r.ex[e.id];return `<div class="ln"><span>${esc(e.n)}${L.mol?" ⚠️":""}${L.nota?` <span class="muted">· ${esc(L.nota)}</span>`:""}</span><span>${esc(linea(L))}</span></div>`}).join("");
+    const mol=ejDe(r).some(e=>r.ex[e.id]&&r.ex[e.id].mol);
     h+=`<details class="hrow"><summary><span class="hd">${fmt(r.f)}</span><span class="hs">${s.icono} ${esc(s.nombre)}</span>${mol?'<span class="hk">molestia</span>':""}</summary><div class="hb">${filas||'<p class="muted">Sin series marcadas.</p>'}${r.nota?`<p class="muted">📝 ${esc(r.nota)}</p>`:""}<div class="hact"><button data-abrir="${id}">Abrir</button><button class="del" data-del="${id}">Borrar</button></div></div></details>`});
   h+=`<section class="panel"><h3>Copia de seguridad</h3><p class="muted" style="margin:0 0 4px">Todo se guarda en este móvil. Si cambias de móvil o borras el navegador, se pierde: descarga una copia de vez en cuando.</p>
   <button class="btn sec" id="bak">Descargar copia</button><button class="btn sec" id="rest">Cargar una copia</button><input type="file" id="restf" accept=".json,application/json" hidden></section>`;
@@ -342,10 +350,10 @@ function texto(desde){
   if(!regs.length)return "";
   let t=`Hola Javier! Te paso mis entrenos (plan del ${PLAN.version}). Formato: kg×reps por serie.\n`;
   regs.forEach(r=>{const s=SES[r.s];t+=`\n📅 ${fmt(r.f)} · ${s.nombre}\n`;
-    s.ej.forEach(e=>{const L=r.ex[e.id];if(!L)return;const l=linea(L);if(!l&&!L.mol&&!L.nota)return;
+    ejDe(r).forEach(e=>{const L=r.ex[e.id];if(!L)return;const l=linea(L);if(!l&&!L.mol&&!L.nota)return;
       t+=`• ${e.n}: ${l||"no hecho"}${L.mol?" ⚠️ MOLESTIA":""}${L.nota?" ("+L.nota+")":""}\n`});
     if(r.nota)t+=`📝 ${r.nota}\n`});
-  const mols=[...new Set(regs.flatMap(r=>SES[r.s].ej.filter(e=>r.ex[e.id]&&r.ex[e.id].mol).map(e=>e.n)))];
+  const mols=[...new Set(regs.flatMap(r=>ejDe(r).filter(e=>r.ex[e.id]&&r.ex[e.id].mol).map(e=>e.n)))];
   if(mols.length)t+=`\n⚠️ He notado molestia en: ${mols.join(", ")}.\n`;
   return t;
 }
