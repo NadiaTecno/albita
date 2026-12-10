@@ -5,7 +5,7 @@ Cosas compartidas con Albita. Web: https://nadiatecno.github.io/albita/
 | Carpeta | Qué es |
 |---|---|
 | `menu/` | **Qué toca**: menú del día, planificador semanal y lista de la compra. Se instala en el móvil desde el navegador (Añadir a pantalla de inicio). |
-| `entreno/` | **Entreno**: el plan de Javier para apuntar pesos y series, ver el progreso y mandarle el resumen por WhatsApp. También se instala en el móvil. |
+| `entreno/` | **Entreno**: el plan de Javier para apuntar pesos y series, ver el progreso y copiar un resumen. Los datos se guardan solo en su móvil; la app no envía nada a nadie. También se instala en el móvil. |
 
 ## Actualizar el menú
 

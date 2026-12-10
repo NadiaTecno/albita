@@ -150,7 +150,7 @@ body.tmr .app{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 <nav class="tabs" role="tablist"><div>
   <button role="tab" data-tab="hoy" aria-selected="true"><i>🏋️‍♀️</i>Entreno</button>
   <button role="tab" data-tab="hist" aria-selected="false"><i>📈</i>Progreso</button>
-  <button role="tab" data-tab="javi" aria-selected="false"><i>💬</i>Para Javier</button>
+  <button role="tab" data-tab="javi" aria-selected="false"><i>📋</i>Resumen</button>
 </div></nav>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="in" id="sheetin"></div></div>
@@ -268,7 +268,7 @@ function vHoy(){
   });
   if(Ss.fin)h+=`<p class="fin">${esc(Ss.fin)}</p>`;
   if(ABD.length&&!R.abd)h+=`<button class="btn sec" data-abd>🧘‍♀️ Añadir abdomen (circuito de Javier)</button>`;
-  h+=`<section class="panel"><h3>¿Qué tal ha ido?</h3><textarea id="snota" placeholder="Energía, sueño, algo raro… (esto también le llega a Javier)">${esc(R.nota)}</textarea><button class="btn" id="fin">Terminar entreno</button></section>`;
+  h+=`<section class="panel"><h3>¿Qué tal ha ido?</h3><textarea id="snota" placeholder="Energía, sueño, algo raro… (se guarda solo en tu móvil)">${esc(R.nota)}</textarea><button class="btn" id="fin">Terminar entreno</button></section>`;
   $("#main").innerHTML=h;
 }
 function reg2(){ejDe(R).forEach(e=>{if(!R.ex[e.id])R.ex[e.id]={sets:e.series.map(()=>({kg:"",reps:"",ok:false})),nota:"",mol:false}})}
@@ -348,7 +348,7 @@ function alertBox(t){const p=document.createElement("p");p.className="hint";p.te
 function texto(desde){
   const regs=Object.values(S.reg).filter(r=>r.f>=desde&&SES[r.s]).sort((a,b)=>a.f.localeCompare(b.f));
   if(!regs.length)return "";
-  let t=`Hola Javier! Te paso mis entrenos (plan del ${PLAN.version}). Formato: kg×reps por serie.\n`;
+  let t=`Mis entrenos (plan del ${PLAN.version}). Formato: kg×reps por serie.\n`;
   regs.forEach(r=>{const s=SES[r.s];t+=`\n📅 ${fmt(r.f)} · ${s.nombre}\n`;
     ejDe(r).forEach(e=>{const L=r.ex[e.id];if(!L)return;const l=linea(L);if(!l&&!L.mol&&!L.nota)return;
       t+=`• ${e.n}: ${l||"no hecho"}${L.mol?" ⚠️ MOLESTIA":""}${L.nota?" ("+L.nota+")":""}\n`});
@@ -358,20 +358,20 @@ function texto(desde){
   return t;
 }
 function vJavi(){
-  $("#badge").textContent="Para Javier";
+  $("#badge").textContent="Resumen";
   const desde=S.aj.desde||semana(HOY)[0];const t=texto(desde);
   const opts=[["sem","Esta semana",semana(HOY)[0]],["2sem","2 semanas",(()=>{const d=D(semana(HOY)[0]);d.setDate(d.getDate()-7);return iso(d)})()],["mes","Último mes",(()=>{const d=new Date();d.setDate(d.getDate()-30);return iso(d)})()]];
-  $("#main").innerHTML=`<section class="panel"><h3>Mándale a Javier cómo vas</h3><p class="muted" style="margin:0 0 10px">Un resumen con tus pesos, repeticiones, molestias y notas, listo para pegar en WhatsApp.</p>
+  $("#main").innerHTML=`<section class="panel"><h3>Resumen de tus entrenos</h3><p class="muted" style="margin:0 0 10px">Tus pesos, repeticiones, molestias y notas. La app no envía nada a nadie: si quieres, cópialo y mándaselo a tu hermana por WhatsApp para revisarlo juntas.</p>
    <div class="seg">${opts.map(([k,l,f])=>`<button data-desde="${f}" aria-pressed="${desde===f}">${l}</button>`).join("")}</div>
-   ${t?`<pre class="exp" id="exptxt" tabindex="0">${esc(t)}</pre><button class="btn" id="share">${navigator.share?"Enviar":"Copiar"}</button>${navigator.share?`<button class="btn sec" id="copy">Copiar</button>`:""}`:`<p class="empty">No hay entrenos en este periodo.</p>`}</section>
-   <section class="panel"><h3>Recuerda</h3><p class="muted" style="margin:0">Si notas molestia en la cadera con el hip thrust, el abductor o las extensiones a una pierna, márcalo con «¿Molestia?» y díselo a Javier.</p></section>`;
+   ${t?`<pre class="exp" id="exptxt" tabindex="0">${esc(t)}</pre><button class="btn" id="share">${navigator.share?"Compartir":"Copiar"}</button>${navigator.share?`<button class="btn sec" id="copy">Copiar</button>`:""}`:`<p class="empty">No hay entrenos en este periodo.</p>`}</section>
+   <section class="panel"><h3>Recuerda</h3><p class="muted" style="margin:0">Si notas molestia en la cadera con el hip thrust, el abductor o las extensiones a una pierna, márcalo con «¿Molestia?» y coméntaselo a Javier cuando le veas.</p></section>`;
 }
 async function javiClick(ev){const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.desde){S.aj.desde=b.dataset.desde;save();render();return}
   const t=texto(S.aj.desde||semana(HOY)[0]);
   if(b.id==="share"&&navigator.share){try{await navigator.share({text:t})}catch(e){}return}
   if(b.id==="share"||b.id==="copy"){try{await navigator.clipboard.writeText(t);b.textContent="Copiado ✓"}catch(e){const r=document.createRange();r.selectNodeContents($("#exptxt"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Texto seleccionado: cópialo"}
-    setTimeout(()=>{b.textContent=b.id==="copy"||!navigator.share?"Copiar":"Enviar"},2200)}
+    setTimeout(()=>{b.textContent=b.id==="copy"||!navigator.share?"Copiar":"Compartir"},2200)}
 }
 
 // ---------- montaje ----------
