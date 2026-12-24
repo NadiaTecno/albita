@@ -193,8 +193,8 @@ details p{margin:6px 0 0;color:var(--muted)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-<script src="plan.js"></script>
-<script src="recetas.js"></script>
+<script src="plan.js?v=3"></script>
+<script src="recetas.js?v=3"></script>
 <script>
 /* ================= ESTADO ================= */
 const KEY="queToca-albita-v2";
@@ -332,7 +332,7 @@ function renderHoy(){
       return `<li class="${it.swapped?"swapped":""}"><div class="irow"><span class="iname">${esc(it.n)}${qtxt?` · <b>${esc(qtxt)}</b>`:""}${it.fn?`<span class="fn">${it.fn}</span>`:""}${it.swapped?` <button class="undo" data-undo="${it.k}">deshacer</button>`:""}</span>${canMiss&&!it.swapped?`<button class="miss" data-miss="${it.k}">No tengo</button>`:""}</div>
       ${open?subsHTML(it,c,e,t):""}</li>`}).join("")+`</ul>`;
     if(c.aliños) h+=`<details><summary>Para aliñar (en cualquier comida)</summary><p>${esc(PLAN.aliños)}</p></details>`;
-    if(o&&o.sinBase) h+=`<p class="muted" style="margin-top:8px">Esta opción va sola, sin lo de «Con las opciones 1, 2 y 3».</p>`;
+    if(o&&o.sinBase) h+=`<p class="muted" style="margin-top:8px">Esta opción va sola, sin lo de «${esc(c.baseTitulo||"Siempre")}».</p>`;
     if(c.regla) h+=`<p class="muted" style="color:var(--coral);margin-top:8px">★ ${esc(c.regla)}</p>`;
     h+=`<h3 class="sec">Modo rápido</h3><ol class="steps">${p.quick.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
     if(p.pro&&p.pro.steps&&p.pro.steps.length){
@@ -519,6 +519,22 @@ document.addEventListener("keydown",e=>{if(e.target.id==="extraIn"&&e.key==="Ent
 
 // rehacer los menús de hoy en adelante cuando cambian los gustos
 if(S.gustosV!==2){Object.keys(S.menu).forEach(f=>{if(f>=HOY)delete S.menu[f]});S.gustosV=2;save()}
+/* Ajustar menús guardados al plan nuevo, sin perder lo ya elegido:
+   recoloca el nº de opción de cada plato y cambia solo los platos que ya no existen o que llevan conejo. */
+if(S.planV!==PLAN.rev){
+  Object.keys(S.menu).forEach(f=>{const m=S.menu[f],t=m&&m._t;if(!PLAN.tipos[t])return;
+    comidas(t).forEach(c=>{const e=m[c.id];if(!e||!e.dish)return;const k=f+"|"+c.id,ds=dishesFor(t,c);
+      const hecho=((S.log[f]||{})[c.id]||{}).done,futuro=f>=HOY&&!hecho;
+      if(futuro&&S.sw[k]&&S.sw[k].prot_blanca==="conejo")delete S.sw[k].prot_blanca;
+      const p=dishById(e.dish),conejo=futuro&&p&&p.v&&p.v.prot_blanca==="conejo";
+      const x=!conejo&&ds.find(d=>d.p.id===e.dish);
+      if(x){e.op=x.op;return}
+      const usos=id=>weekOf(f).filter(g=>S.menu[g]&&Object.values(S.menu[g]).some(y=>y&&y.dish===id)).length;
+      const alt=ds.filter(d=>!evita(d.p)).sort((a,b)=>usos(a.p.id)-usos(b.p.id))[0]||ds[0];
+      delete S.sw[k]; m[c.id]=alt?{op:alt.op,dish:alt.p.id}:{op:null,dish:null};
+    })});
+  S.planV=PLAN.rev;save();
+}
 $("#foot").textContent=PLAN.version;
 render();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(new Date())!==HOY)location.reload()});

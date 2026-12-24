@@ -13,6 +13,10 @@ Cuando cambie el plan hay que editar:
 - `menu/plan.js`: las comidas y opciones tal como vienen en el plan (Consejos, PDF).
 - `menu/recetas.js`: las cantidades de cada comida (`ING`), las equivalencias de hidratos (`CHT`) y los platos (`PLATOS`).
 
+Los alimentos que no le gustan van en `GUSTOS.evitar` (`menu/recetas.js`).
+
+Al publicar cambios, sube también el número de `?v=` en `menu/index.html` y `menu/sw.js`, y el de `CACHE` en `menu/sw.js`. Si se añaden, quitan o reordenan opciones, sube `rev` en `menu/plan.js` para que se ajusten los menús ya guardados.
+
 El resto de la web no se toca.
 
 ## Actualizar el entreno

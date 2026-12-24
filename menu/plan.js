@@ -5,6 +5,7 @@
    - "nuevo": true marca lo que es nuevo respecto al plan anterior.
    ========================================================= */
 const PLAN = {
+  rev: 2,   // súbelo si cambian las opciones (ver «Ajustar menús guardados» en index.html)
   version: "Plan de Javier Solanas · diciembre 2026",
 
   aliños: "Tomate triturado, tamizado o natural · 1 vaso de caldo casero · 1 vaso de gazpacho casero (si no lleva aceite, o no en exceso, y no lleva pan) · guindillas · pepinillos (buen probiótico) · ajo (muy recomendable crudo) · vinagre (no Módena) · limón · salsa de soja (Kikkoman o la sin gluten de Mercadona) · especias al gusto.",
@@ -71,28 +72,26 @@ const PLAN = {
               "Una onza de chocolate negro 99 % (si quieres, puedes pasarla a la noche)",
               "Canela si quieres",
               "35 g de cereales de avena crunchy"
-            ]},
-            { titulo: "Opción 2", nuevo: true, items: [
-              "40 g de salmón ahumado",
-              "4 tostaditas de pan de fibra y sésamo",
-              "40 g de queso cottage",
-              "200 g de queso fresco batido 0 % natural o 160 g de yogur de proteínas natural desnatado",
-              "Una pieza de fruta poco calórica (unos 150 g)"
             ]}
           ] },
 
         { id: "cena", nombre: "Cena", icono: "🌙",
           aliños: true, verduras: true,
+          baseTitulo: "Con las opciones 1, 3 y 4",
           base: [
             "6 g de aceite de oliva",
             "100 g de legumbres de bote o 2 tostaditas de pan integral",
             "30 g de aguacate o 10 g de frutos secos (no fritos, ni anacardos ni cacahuetes)"
           ],
-          regla: "Las opciones 1 y 2 mínimo 2 veces por semana.",
           opciones: [
             { titulo: "Opción 1 · Pescado azul", cuenta: "pescado-azul", items: ["130 g de salmón o cualquier pescado azul (sardina, etc.)"] },
-            { titulo: "Opción 2 · Huevos", cuenta: "huevos", items: ["2 huevos enteros + 130 g de claras"] },
-            { titulo: "Opción 3 · Tofu", items: ["100 g de tofu + 85 g de jamón cocido extra o fiambre de pollo o pavo (mínimo 80 % de carne)"] }
+            { titulo: "Opción 2 · Salmón ahumado", nuevo: true, sinBase: true, items: [
+              "40 g de salmón ahumado",
+              "4 tostaditas de pan de fibra y sésamo",
+              "40 g de queso cottage",
+              "200 g de queso fresco batido 0 % natural"] },
+            { titulo: "Opción 3 · Huevos", cuenta: "huevos", items: ["2 huevos enteros + 130 g de claras"] },
+            { titulo: "Opción 4 · Tofu", items: ["100 g de tofu + 85 g de jamón cocido extra o fiambre de pollo o pavo (mínimo 80 % de carne)"] }
           ] }
       ]
     },
@@ -343,10 +342,9 @@ PLAN.compra = {
     almuerzo: { ops: ["bebida_avena 225, arandanos 70, copos_avena 60, whey 25, nueces 20"] },
     comida:   { base: "quinoa 1, tortitas 6, creatina 5",
                 ops: ["carne_roja 120, aceite 6, fruta_pina 1", "prot_blanca 120, aceite 7"] },
-    merienda: { ops: ["queso_batido0 200, whey 15, fruta 1, chocolate 1, avena_crunchy 35",
-                      "salmon_ahumado 40, tostaditas 4, cottage 40, queso_batido0 200, fruta 1"] },
+    merienda: { ops: ["queso_batido0 200, whey 15, fruta 1, chocolate 1, avena_crunchy 35"] },
     cena:     { base: "aceite 6, legumbres 100, aguacate 30",
-                ops: ["pescado_azul 130", "huevos 2, claras 130", "tofu 100, jamon_cocido 85"] }
+                ops: ["pescado_azul 130", "salmon_ahumado 40, tostaditas 4, cottage 40, queso_batido0 200", "huevos 2, claras 130", "tofu 100, jamon_cocido 85"] }
   },
   manana: {
     pre:      { base: "crema_arroz 75, whey 25, fruta 1, miel 5, bebida_avena 55" },

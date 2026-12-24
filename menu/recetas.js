@@ -11,7 +11,7 @@
    evitar: variantes o ingredientes que no le gustan (no se reparten ni se ofrecen en «No tengo»).
    preferir: opción que se elige siempre que se pueda (tipo.comida → nº de opción, empezando en 0). */
 const GUSTOS = {
-  evitar: ["sardinas","caballa","atun_p","atun","lentejas"],
+  evitar: ["sardinas","caballa","atun_p","atun","lentejas","conejo"],
   preferir: { "tarde.almuerzo": 2 }   // porridge
 };
 
@@ -72,7 +72,7 @@ const GRUPOS = {
   fruta:{ fn:"Fruta", def:"kiwi", alts:()=>["manzana","pera","kiwi","naranja","mandarina","fresas","pina","melocoton","melon"].map(v=>[v,1]) },
   fruta_pina:{ fn:"Fruta", def:"pina_nat", alts:()=>[["pina_nat",1],["mandarina",1],["kiwi",1]] },
   yogur_prot:{ fn:"Proteína", def:"yogur_p", alts:q=>[["yogur_p",q],["qbatido_p",{225:275,135:195}[q]||q]] },
-  queso_batido0:{ fn:"Proteína", def:"qbatido0", alts:q=>[["qbatido0",q],["yogur_pd",{200:160}[q]||q]] },
+  queso_batido0:{ fn:"Proteína", def:"qbatido0", alts:(q,ctx)=> ctx==="descanso.cena" ? [["qbatido0",q]] : [["qbatido0",q],["yogur_pd",{200:160}[q]||q]] },
   jamon_cocido:{ fn:"Proteína", def:"jcocido", alts:q=>[["jcocido",q],["fiambre_pollo",q],["fiambre_pavo",q]] },
   embutido:{ fn:"Proteína", def:"jamon_emb", alts:q=>[["jamon_emb",q],["lomo_emb",q]] },
   nueces:{ fn:"Grasa", def:"nueces", alts:(q,ctx)=> ctx==="tarde.almuerzo"&&q===20 ? [["nueces",20],["aguacate",75],["guacamole",75]] : null },
@@ -93,11 +93,11 @@ const ING = {
   "descanso.comida.0":"carne_roja 120, aceite 6, fruta_pina 1",
   "descanso.comida.1":"prot_blanca 120, aceite 7",
   "descanso.merienda.0":"queso_batido0 200, whey 15, fruta 1, avena_crunchy 35, chocolate 1, canela 0",
-  "descanso.merienda.1":"salmon_ahumado 40, tostaditas 4, cottage 40, queso_batido0 200, fruta 1",
   "descanso.cena.base":"aceite 6, legumbres 100, aguacate 30",
   "descanso.cena.0":"pescado_azul 130",
-  "descanso.cena.1":"huevos 2, claras 130",
-  "descanso.cena.2":"tofu 100, jamon_cocido 85",
+  "descanso.cena.1":"salmon_ahumado 40, tostaditas 4, cottage 40, queso_batido0 200",
+  "descanso.cena.2":"huevos 2, claras 130",
+  "descanso.cena.3":"tofu 100, jamon_cocido 85",
 
   "manana.pre.-":"crema_arroz 75, whey 25, fruta 1, miel 5, cafe 0, bav_cafe 55",
   "manana.batido.-":"platano 1, whey 25",
@@ -254,15 +254,20 @@ const PLATOS = [
  v:{pescado_azul:"trucha",legumbres:"alubias"}, verd:["Pimiento rojo","Cebolla","Calabacín"],
  quick:["Trucha abierta en bandeja con ajo, perejil y limón: horno 200 °C 12 min.","Alubias templadas con pimiento y cebolla salteados con el aceite.","Aguacate en dados."],
  pro:{steps:["Pide que te la limpien y te la abran en la pescadería.","Unas rodajas de limón debajo para que no se pegue."],esp:"Ajo, perejil, limón, pimentón.",tips:[]}},
-{id:"dc_tortilla", n:"Tortilla francesa jugosa con garbanzos especiados", para:["descanso.cena.1"], min:12,
+{id:"dc_tostaditas", n:"Tostaditas de salmón ahumado y cottage con ensalada", para:["descanso.cena.1"], min:5,
+ v:{queso_batido0:"qbatido0"}, verd:["Tomate","Pepino","Rúcula"],
+ quick:["Unta el cottage en las tostaditas y pon el salmón ahumado encima.","Ensalada de tomate, pepino y rúcula con limón o vinagre y especias.","El queso batido, de postre, con canela si quieres."],
+ pro:{steps:["Cottage con limón, eneldo y pimienta.","Pepino en láminas finas entre el cottage y el salmón: queda más fresco.","También puedes mezclar parte del queso batido con limón, eneldo y ajo y usarlo de salsa para la ensalada."],esp:"Eneldo, limón, pimienta.",
+  tips:["Opción nueva de tu plan.","No lleva aceite, legumbres ni aguacate."]}},
+{id:"dc_tortilla", n:"Tortilla francesa jugosa con garbanzos especiados", para:["descanso.cena.2"], min:12,
  v:{legumbres:"garbanzos"}, verd:["Espinacas","Tomate","Lechuga o mezcla de ensalada"],
  quick:["Bate los huevos con las claras y sal.","Sartén antiadherente con spray de aceite: cuaja a fuego medio y dobla.","Garbanzos salteados 3 min con pimentón y comino; ensalada con el aceite y el aguacate."],
  pro:{steps:["Fuego medio-bajo: la tortilla queda jugosa y sin quemar.","Espinacas dentro de la tortilla para sumar verdura."],esp:"Pimentón, comino, perejil.",tips:["Los huevos en la cena, mínimo 2 veces por semana."]}},
-{id:"dc_revuelto", n:"Revuelto de huevo, claras y champiñones con alubias", para:["descanso.cena.1"], min:12,
+{id:"dc_revuelto", n:"Revuelto de huevo, claras y champiñones con alubias", para:["descanso.cena.2"], min:12,
  v:{legumbres:"alubias"}, verd:["Champiñones","Espárragos verdes","Ajo tierno o cebolleta"],
  quick:["Champiñones y espárragos a la plancha con ajo.","Añade huevos y claras batidos y remueve a fuego suave.","Alubias templadas con el aceite y el aguacate al lado."],
  pro:{steps:["Revuelto cremoso: sácalo del fuego cuando aún brille."],esp:"Ajo, perejil, pimienta.",tips:[]}},
-{id:"dc_tofu", n:"Tofu a la plancha con soja, jamón cocido y garbanzos", para:["descanso.cena.2"], min:15,
+{id:"dc_tofu", n:"Tofu a la plancha con soja, jamón cocido y garbanzos", para:["descanso.cena.3"], min:15,
  v:{legumbres:"garbanzos",jamon_cocido:"jcocido"}, verd:["Pimiento rojo","Brócoli","Cebolla"],
  quick:["Tofu escurrido y en dados, a la plancha hasta que se dore, con soja al final.","Verduras salteadas con el aceite.","Garbanzos templados, el jamón en tiras y el aguacate."],
  pro:{steps:["Prensa el tofu 10 min entre papel con peso encima: se dora mucho mejor.","Ajo y jengibre con la soja."],esp:"Soja, ajo, jengibre.",tips:[]}},
@@ -345,9 +350,7 @@ const PLATOS = [
 {id:"m_avena", n:"Avena preparada con bebida de avena y whey", para:["manana.merienda.1"], min:3,
  v:{fruta:"pera"}, quick:["Mezcla avena, bebida de avena, whey y canela un rato antes.","Fruta y nueces por encima."],pro:{steps:["Prepárala un rato antes (o la noche anterior) para que la avena se hidrate."],esp:"Canela.",tips:[]}},
 {id:"dm_queso", n:"Queso batido con whey, fruta, crunchy y chocolate", para:["descanso.merienda.0"], min:2,
- v:{queso_batido0:"qbatido0",fruta:"fresas"}, quick:["Mezcla el queso batido con la whey y canela.","Fruta troceada, cereales y la onza de chocolate (o guárdala para la noche)."],pro:{steps:[],esp:"Canela.",tips:[]}},
-{id:"dm_tostaditas", n:"Tostaditas de salmón ahumado y cottage + queso batido con fruta", para:["descanso.merienda.1"], min:4,
- v:{queso_batido0:"qbatido0",fruta:"kiwi"}, quick:["Cottage y salmón ahumado sobre las tostaditas.","Queso batido con la fruta troceada."],pro:{steps:["Cottage con pimienta y limón."],esp:"Pimienta, limón, eneldo.",tips:["Opción nueva de tu plan."]}}
+ v:{queso_batido0:"qbatido0",fruta:"fresas"}, quick:["Mezcla el queso batido con la whey y canela.","Fruta troceada, cereales y la onza de chocolate (o guárdala para la noche)."],pro:{steps:[],esp:"Canela.",tips:[]}}
 ];
 
 /* ---------- Qué dejar preparado el día anterior ---------- */
