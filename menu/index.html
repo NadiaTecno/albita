@@ -193,8 +193,8 @@ details p{margin:6px 0 0;color:var(--muted)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-<script src="plan.js?v=3"></script>
-<script src="recetas.js?v=3"></script>
+<script src="plan.js?v=4"></script>
+<script src="recetas.js?v=4"></script>
 <script>
 /* ================= ESTADO ================= */
 const KEY="queToca-albita-v2";
@@ -535,6 +535,8 @@ if(S.planV!==PLAN.rev){
     })});
   S.planV=PLAN.rev;save();
 }
+// quitar de hoy en adelante los cambios de «No tengo» hacia algo que ya no le gusta
+Object.keys(S.sw).forEach(k=>{if(k.slice(0,10)>=HOY)Object.keys(S.sw[k]).forEach(g=>{if(GUSTOS.evitar.includes(S.sw[k][g]))delete S.sw[k][g]})});
 $("#foot").textContent=PLAN.version;
 render();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(new Date())!==HOY)location.reload()});
